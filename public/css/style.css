@@ -3028,6 +3028,18 @@ select:focus {
   border-radius: 10px;
 }
 
+.btn-whatsapp {
+  background: #1ea855 !important;
+  color: #ffffff !important;
+  border-color: #1ea855 !important;
+  box-shadow: 0 10px 22px rgba(30, 168, 85, 0.28) !important;
+}
+
+.btn-whatsapp:hover {
+  background: #178a44 !important;
+  box-shadow: 0 12px 26px rgba(30, 168, 85, 0.4) !important;
+}
+
 .btn-danger {
   color: var(--coral);
   background: rgba(255, 148, 148, 0.1);

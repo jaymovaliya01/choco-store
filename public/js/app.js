@@ -101,6 +101,32 @@ const esc = (s) => String(s ?? "")
   .replace(/>/g, "&gt;")
   .replace(/"/g, "&quot;");
 
+function buildWhatsAppOrderLink(order, customHeading = "") {
+  const digits = String(order.phone || "").replace(/\D/g, "");
+  const waPhone = digits.length === 10 ? `91${digits}` : digits;
+  const isOnline = /^UPI\b|^Card\b|^Razorpay\b/.test(order.payment || "");
+  const trackUrl = `${location.origin}/track.html?id=${encodeURIComponent(order.id)}&phone=${encodeURIComponent(order.phone || "")}`;
+  const eta = "2–4 business days";
+  const heading = customHeading || "Cocoa Lane — Order Confirmed!";
+  const text = [
+    `*${heading}*`,
+    `Order #${order.id}`,
+    `Name: ${order.name}`,
+    ``,
+    `*Items:*`,
+    ...String(order.items || "").split(",").map((x) => `• ${x.trim()}`).filter((x) => x !== "•"),
+    ``,
+    `*${isOnline ? "Amount Paid" : "Amount Payable"}:* ₹${order.total}${order.discount ? ` (Saved ₹${order.discount})` : ""}`,
+    `*Payment:* ${order.payment}`,
+    `*Status:* ${order.status || "Order received"}`,
+    `*Estimated Delivery:* ${eta}`,
+    `*Address:* ${order.address}`,
+    ``,
+    `Track live: ${trackUrl}`,
+  ].join("\n");
+  return `https://wa.me/${waPhone}?text=${encodeURIComponent(text)}`;
+}
+
 function save() {
   localStorage.setItem("cart2", JSON.stringify(cart));
   const countEl = document.querySelector("#count");
@@ -1905,6 +1931,7 @@ const views = {
         </div>` : ""}
 
         <div class="confirm-actions">
+          <a class="button btn-whatsapp" href="${buildWhatsAppOrderLink(order)}" target="_blank" rel="noopener">Send Receipt on WhatsApp</a>
           <a class="button" href="track.html?id=${encodeURIComponent(order.id)}&phone=${encodeURIComponent(order.phone)}">Track this order &rarr;</a>
           <a class="button btn-ghost" href="index.html">Continue shopping</a>
         </div>
@@ -2774,7 +2801,7 @@ const views = {
                   <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.2rem">
                     <b>Order #${esc(o.id)}</b>
                     <span class="status-pill" style="font-size:0.74rem;padding:0.18rem 0.65rem">${esc(o.status)}</span>
-                    <b style="color:#ffe8b8">₹${esc(o.total)}</b>
+                    <b style="color:#7a3e2c">₹${esc(o.total)}</b>
                   </div>
                   <div style="font-size:0.9rem">${esc(o.name)} &bull; <span class="muted">${esc(o.phone)}</span></div>
                   <div class="muted" style="font-size:0.84rem">${esc(o.items)}</div>
@@ -2785,6 +2812,7 @@ const views = {
                     ${statuses.map((st) => `<option value="${esc(st)}" ${st === o.status ? "selected" : ""}>${esc(st)}</option>`).join("")}
                   </select>
                   <button class="btn-sm" type="button" data-oupdate="${o.id}">Update</button>
+                  <a class="button btn-sm btn-whatsapp" href="${buildWhatsAppOrderLink(o, `Cocoa Lane — Order Update: ${o.status}`)}" target="_blank" rel="noopener">WhatsApp</a>
                 </div>
               </div>`).join("")}
             </div>` : `<div class="empty-state" style="margin:0;max-width:none"><p>No orders placed yet.</p></div>`
