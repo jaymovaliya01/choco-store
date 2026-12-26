@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cocoa Lane logo">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe7a8"/>
+      <stop offset="55%" stop-color="#f5b841"/>
+      <stop offset="100%" stop-color="#d97b24"/>
+    </linearGradient>
+    <linearGradient id="darkCrest" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5a2639"/>
+      <stop offset="100%" stop-color="#2b1019"/>
+    </linearGradient>
+  </defs>
+  <!-- Subtle glass medallion badge -->
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#darkCrest)" stroke="url(#goldGrad)" stroke-width="2.2"/>
+  <!-- Truffle / chocolate dome topped with star -->
+  <path d="M22 25c0-6.2 4.6-10.5 10-10.5S42 18.8 42 25H22z" fill="url(#goldGrad)"/>
+  <!-- Ribbon / icing drizzle curve -->
+  <path d="M24 23c2.5-2.5 5 2 8-0.2s5.2-2.2 8 0.2" fill="none" stroke="#3b1724" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Boutique cart body -->
+  <path d="M16 27h31l-3.4 13.5a3 3 0 0 1-2.9 2.3H22.4a3 3 0 0 1-2.9-2.2L16 27z" fill="url(#goldGrad)"/>
+  <!-- Cart lip rim -->
+  <rect x="13.5" y="25" width="36" height="3.2" rx="1.6" fill="#fff2d6"/>
+  <!-- Cart handle -->
+  <path d="M14 26.5c-2.5 0-4.2-1.8-4.2-4.2" fill="none" stroke="#ffe7a8" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Decorative cart wheels -->
+  <circle cx="24" cy="48.5" r="3.6" fill="none" stroke="#ffe7a8" stroke-width="2.2"/>
+  <circle cx="24" cy="48.5" r="1.2" fill="#f5b841"/>
+  <circle cx="40" cy="48.5" r="3.6" fill="none" stroke="#ffe7a8" stroke-width="2.2"/>
+  <circle cx="40" cy="48.5" r="1.2" fill="#f5b841"/>
+  <!-- Sparkle star accent -->
+  <path d="M32 10.2l1.2 2.9 2.9 1.2-2.9 1.2-1.2 2.9-1.2-2.9-2.9-1.2 2.9-1.2z" fill="#fff6e0"/>
+</svg>

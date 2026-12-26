@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Environment variables & secrets (NEVER commit!)
+.env
+.env.*
+*.pem
+
+# Local SQLite databases (re-created & seeded automatically on startup; avoids leaking user/order data)
+*.db
+*.db-wal
+*.db-shm
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
