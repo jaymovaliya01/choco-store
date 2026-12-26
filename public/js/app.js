@@ -180,7 +180,7 @@ const addToCart = (id, sourceImg = null) => {
 };
 
 const photoSrc = (p) => (p && p.image ? esc(p.image) : `photos/${p.id}.jpg`);
-const img = (p, cls = "") => `<img class="${cls}" src="${photoSrc(p)}" alt="${esc(p.name)}" loading="lazy">`;
+const img = (p, cls = "", eager = true) => `<img class="${cls}" src="${photoSrc(p)}" alt="${esc(p.name)}" ${eager ? 'loading="eager"' : 'loading="lazy"'} decoding="async">`;
 
 async function post(url, body) {
   const res = await fetch(url, {
@@ -399,7 +399,7 @@ function observeReveals(root = app) {
         }
       });
     },
-    { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
+    { threshold: 0.01, rootMargin: "220px 0px 220px 0px" }
   );
   els.forEach((el) => revealObserver.observe(el));
 }
@@ -433,7 +433,7 @@ function attachTilt(el) {
 /* ---------- Reusable Product Card ---------- */
 function productCardHtml(p, index = 0, tag = "") {
   const off = p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
-  const delay = Math.min(index * 40, 320);
+  const delay = Math.min(index * 15, 90);
   const isSaved = wishlist.includes(Number(p.id));
   const tagHtml = tag === "best"
     ? `<span class="tag-pill-badge tag-best">Best Seller</span>`
@@ -563,7 +563,7 @@ const views = {
           </div>
         </div>
         <a class="hero-media" href="product.html?id=${s.p.id}">
-          <img src="${photoSrc(s.p)}" alt="${esc(s.p.name)}" ${i === 0 ? "" : 'loading="lazy"'}>
+          <img src="${photoSrc(s.p)}" alt="${esc(s.p.name)}" loading="eager" decoding="async" ${i === 0 ? 'fetchpriority="high"' : ""}>
           <div class="hero-price-float"><span>${esc(s.p.category)}</span><b>₹${s.p.price}</b></div>
         </a>
       </div>`).join("")}
@@ -2443,7 +2443,15 @@ if (authToken && page !== "account") {
 }
 fetch("/api/products")
   .then((r) => r.json())
-  .then((products) => views[page]?.(products))
+  .then((products) => {
+    views[page]?.(products);
+    /* Warm browser + service worker cache for all product photos so scrolling is instant */
+    if (Array.isArray(products)) {
+      const preload = () => products.forEach((p) => { const im = new Image(); im.decoding = "async"; im.src = p.image || `photos/${p.id}.jpg`; });
+      if ("requestIdleCallback" in window) requestIdleCallback(preload, { timeout: 600 });
+      else setTimeout(preload, 120);
+    }
+  })
   .catch(() => {
     app.innerHTML = `<div class="empty-state glass-panel"><p>Could not load chocolates. Make sure the server is running.</p></div>`;
   });

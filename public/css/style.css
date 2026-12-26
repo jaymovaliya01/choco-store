@@ -1162,17 +1162,17 @@ img {
   opacity: 0.78;
 }
 
-/* ---------- Scroll Reveal ---------- */
+/* ---------- Scroll Reveal (Snappy — Zero Scroll Lag) ---------- */
 .reveal {
   opacity: 0;
-  transform: translateY(24px) scale(0.985);
-  transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+  transform: translateY(14px);
+  transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
   transition-delay: var(--delay, 0ms);
 }
 
 .reveal.revealed {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
 }
 
 /* ---------- Redesigned Product Detail Page ---------- */

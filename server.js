@@ -4,7 +4,16 @@ const crypto = require("node:crypto");
 const db = require("./db");
 const app = express();
 app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
+app.use("/photos", express.static(path.join(__dirname, "public/photos"), {
+  maxAge: "30d",
+  immutable: true,
+}));
+app.use("/assets", express.static(path.join(__dirname, "public/assets"), {
+  maxAge: "30d",
+}));
+app.use(express.static(path.join(__dirname, "public"), {
+  maxAge: "1h",
+}));
 
 /* ---------- Auth Helpers (scrypt + SQLite sessions) ---------- */
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
