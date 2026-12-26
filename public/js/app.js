@@ -276,20 +276,19 @@ function setupChrome() {
     };
 
     if (page === "index") {
-      const hashKey = location.hash.replace("#", "");
-      if (["best-sellers", "new-arrivals", "catalog"].includes(hashKey)) {
-        setActiveNav(hashKey);
-      } else {
-        setActiveNav("");
-        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      /* Always clear any stale #hash on open/refresh so F5 stays at the top hero */
+      if (location.hash) {
+        history.replaceState(null, "", location.pathname + location.search);
       }
+      setActiveNav("");
+      window.scrollTo({ top: 0, behavior: "auto" });
 
       /* Clicking the Cocoa Lane logo always returns to the very top hero */
       const logoLink = header.querySelector(".brand-link");
       if (logoLink) {
         logoLink.addEventListener("click", (e) => {
           e.preventDefault();
-          history.replaceState(null, "", "index.html");
           setActiveNav("");
           window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
         });
@@ -304,7 +303,6 @@ function setupChrome() {
           clickLockUntil = Date.now() + 850;
           if (sec) {
             e.preventDefault();
-            history.replaceState(null, "", `#${targetId}`);
             sec.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
           }
         });
@@ -1269,14 +1267,13 @@ const views = {
     draw();
     observeReveals();
 
-    const initialHash = location.hash.replace("#", "");
-    if (["best-sellers", "new-arrivals", "catalog"].includes(initialHash)) {
-      const target = document.getElementById(initialHash);
-      if (target) setTimeout(() => target.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" }), 80);
-    } else {
-      /* Always open plain home URL right at the top dark 3D Hero */
-      window.scrollTo({ top: 0, behavior: "auto" });
+    /* Always open & refresh right at the top dark 3D Hero (starting point) */
+    if (location.hash) {
+      history.replaceState(null, "", location.pathname + location.search);
     }
+    window.scrollTo({ top: 0, behavior: "auto" });
+    setTimeout(() => window.scrollTo({ top: 0, behavior: "auto" }), 60);
+    window.addEventListener("load", () => window.scrollTo({ top: 0, behavior: "auto" }), { once: true });
   },
 
   product(products) {

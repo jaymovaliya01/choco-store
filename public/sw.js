@@ -1,4 +1,4 @@
-const CACHE_NAME = "cocoa-lane-v7";
+const CACHE_NAME = "cocoa-lane-v8";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
