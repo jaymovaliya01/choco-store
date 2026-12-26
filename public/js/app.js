@@ -412,12 +412,15 @@ function setupCinematicScroll() {
     topBtn.classList.toggle("show", window.scrollY > 420);
 
     /* Subtle hero depth parallax on desktop while hero is visible */
-    if (!reducedMotion.matches && !isTouch && window.scrollY < 760) {
-      const heroImg = document.querySelector(".hero-slide.active .hero-media img");
+    if (!reducedMotion.matches && !isTouch && window.scrollY < 860) {
+      const heroImg = document.querySelector(".ed-hero-slide.active .ed-hero-bg");
       if (heroImg) {
-        const shift = window.scrollY * 0.08;
+        const shift = window.scrollY * 0.09;
         heroImg.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(1.04)`;
       }
+      document.querySelectorAll(".ed-hero-slide.active .ed-float-stage").forEach((st) => {
+        st.style.transform = `translate3d(0, ${(window.scrollY * -0.11).toFixed(1)}px, 0)`;
+      });
     }
   };
 
@@ -597,192 +600,498 @@ const views = {
     };
 
     const bestSellers = byIds([27, 21, 14, 16, 20, 1], products.slice(0, 6));
-    const newArrivals = byIds([26, 25, 23, 22, 17, 10], products.slice(-6).reverse());
+    const newArrivals = byIds([14, 16, 21, 20, 1, 27, 25], products.slice(0, 7));
 
-    const heroCandidates = [
+    const heroSlides = [
       {
-        p: products.find((x) => x.id === 27) || products[0],
-        badge: "Signature Collection",
-        title: "Velvet Truffles, Crafted Fresh",
-        desc: "Small-batch artisanal truffles and silky pralines boxed for unforgettable gifting.",
-        cta: "Shop Best Sellers",
-        target: "#best-sellers",
-      },
-      {
-        p: products.find((x) => x.id === 16) || products[1] || products[0],
-        badge: "10% Off • Code SWEET10",
-        title: "Rich Single-Origin Dark Bars",
-        desc: "Deep roasted cacao with crisp tempered snap, dark curls, and subtle sweetness.",
-        cta: "Explore All Chocolates",
+        bg: products.find((x) => x.id === 16) || products[0],
+        f1: products.find((x) => x.id === 14) || products[1] || products[0],
+        f2: products.find((x) => x.id === 21) || products[2] || products[0],
+        f3: products.find((x) => x.id === 27) || products[0],
+        eyebrow: "Artisan Small-Batch Chocolatier",
+        line1: "A little wild.",
+        line2: "A lot of",
+        italic: "wonder.",
+        sub: "Extraordinary cacao, roasted in small batches and crafted to melt slowly.",
+        cta: "Explore Collection",
         target: "#catalog",
       },
       {
+        bg: products.find((x) => x.id === 27) || products[0],
+        f1: products.find((x) => x.id === 20) || products[1] || products[0],
+        f2: products.find((x) => x.id === 25) || products[2] || products[0],
+        f3: products.find((x) => x.id === 1) || products[0],
+        eyebrow: "Tempered With Care • Code SWEET10",
+        line1: "A fine break.",
+        line2: "A full",
+        italic: "feeling.",
+        sub: "Hand-tempered dark bars, velvet truffles, and nut pralines packed melt-free.",
+        cta: "Build Your 3-Bar Box",
+        target: "#build-box",
+      },
+      {
+        bg: products.find((x) => x.id === 14) || products[0],
+        f1: products.find((x) => x.id === 16) || products[0],
+        f2: products.find((x) => x.id === 19) || products[1] || products[0],
+        f3: products.find((x) => x.id === 22) || products[0],
+        eyebrow: "Freshly Packed Across India",
+        line1: "Pure cacao.",
+        line2: "Pure",
+        italic: "indulgence.",
+        sub: "No artificial wax — just satin snap, toasted nuts, and rich lingering aroma.",
+        cta: "See Favourites",
+        target: "#best-sellers",
+      },
+    ].filter((s) => s.bg);
+
+    const spotlights = [
+      {
+        p: products.find((x) => x.id === 16) || products[0],
+        bg: "#ebd9c5",
+        num: "01",
+        sub: "Deep Roasted Cacao",
+        notes: ["70% rich dark snap", "Warm roasted cocoa", "Silky long finish"],
+        pair: "Lovely with espresso or chai.",
+      },
+      {
+        p: products.find((x) => x.id === 21) || products[1] || products[0],
+        bg: "#eed6de",
+        num: "02",
+        sub: "Hand-Rolled Ganache",
+        notes: ["Velvet truffle center", "Crisp artisan toppings", "Melt-on-tongue richness"],
+        pair: "Lovely for gifting & celebrations.",
+      },
+      {
         p: products.find((x) => x.id === 14) || products[2] || products[0],
-        badge: "Freshly Packed",
-        title: "Roasted Almond & Nut Selections",
-        desc: "Crunchy toasted nuts generously folded into smooth milk and dark chocolate.",
-        cta: "See New Arrivals",
-        target: "#new-arrivals",
+        bg: "#efe4c2",
+        num: "03",
+        sub: "Toasted Nut Selection",
+        notes: ["Crunchy roasted almonds", "Balanced sweet cream", "Golden caramelized aroma"],
+        pair: "Lovely with roasted coffee.",
+      },
+      {
+        p: products.find((x) => x.id === 20) || products[3] || products[0],
+        bg: "#d9e3da",
+        num: "04",
+        sub: "Silky Praline Shells",
+        notes: ["Delicate nut praline", "Smooth cocoa butter", "Clean aromatic finish"],
+        pair: "Lovely with sparkling water.",
       },
     ].filter((s) => s.p);
 
-    const heroHtml = heroCandidates.length ? `<section class="hero-slider reveal" id="hero-slider" aria-label="Featured collections">
-      ${heroCandidates.map((s, i) => `<div class="hero-slide ${i === 0 ? "active" : ""}">
-        <div class="hero-copy">
-          <span class="hero-badge">${esc(s.badge)}</span>
-          <h1>${esc(s.title)}</h1>
-          <p>${esc(s.desc)}</p>
-          <div class="hero-cta-row">
-            <a class="button" href="${s.target}">${esc(s.cta)}</a>
-            <a class="button btn-ghost" href="product.html?id=${s.p.id}">View ${esc(s.p.name)}</a>
+    const archTints = ["#efe3bf", "#ebd8d0", "#eed8e0", "#d7e3dd", "#d9e2ec", "#f0dec8", "#e2dbed"];
+    const boxChoices = products.slice(0, 8);
+    let boxSelection = [];
+
+    const chapters = [
+      {
+        num: "01",
+        tab: "01 Select & roast",
+        title: "Begin with character.",
+        copy: "Great chocolate starts long before the first bite. Our cacao beans are chosen for their deep aroma, then gently roasted to awaken warm nutty and dark-fruit notes.",
+        img: products.find((x) => x.id === 16) || products[0],
+      },
+      {
+        num: "02",
+        tab: "02 Grind & conche",
+        title: "Patience creates silk.",
+        copy: "Slow stone grinding transforms roasted nibs into mirror-smooth chocolate liquor — eliminating grit until every spoonful glides across your palate effortlessly.",
+        img: products.find((x) => x.id === 21) || products[1] || products[0],
+      },
+      {
+        num: "03",
+        tab: "03 Temper & mould",
+        title: "The unmistakable snap.",
+        copy: "Careful temperature tempering locks cocoa butter crystals into alignment, delivering that crisp break, luminous satin sheen, and slow lingering melt.",
+        img: products.find((x) => x.id === 14) || products[2] || products[0],
+      },
+      {
+        num: "04",
+        tab: "04 Wrap & savour",
+        title: "Sealed for the moment.",
+        copy: "Every box is packed fresh to order inside insulated, melt-free protection — arriving intact, fragrant, and ready to unwrap like a true gift.",
+        img: products.find((x) => x.id === 27) || products[0],
+      },
+    ];
+
+    const heroHtml = `<section class="ed-hero" id="ed-hero" aria-label="Featured chocolates">
+      ${heroSlides.map((s, i) => `<div class="ed-hero-slide ${i === 0 ? "active" : ""}">
+        <img class="ed-hero-bg" src="${photoSrc(s.bg)}" alt="${esc(s.bg.name)}" loading="eager" decoding="async" ${i === 0 ? 'fetchpriority="high"' : ""}>
+        <div class="ed-hero-scrim"></div>
+        <div class="ed-float-stage" aria-hidden="true">
+          <div class="ed-float-card ed-f1"><img src="${photoSrc(s.f1)}" alt="" loading="eager" decoding="async"></div>
+          <div class="ed-float-card ed-f2"><img src="${photoSrc(s.f2)}" alt="" loading="eager" decoding="async"></div>
+          <div class="ed-float-card ed-f3"><img src="${photoSrc(s.f3)}" alt="" loading="eager" decoding="async"></div>
+        </div>
+        <div class="ed-hero-inner">
+          <div class="ed-hero-copy">
+            <span class="ed-eyebrow-dark">${esc(s.eyebrow)}</span>
+            <h1 class="ed-display">${esc(s.line1)}<br>${esc(s.line2)} <em>${esc(s.italic)}</em></h1>
+            <p class="ed-hero-sub">${esc(s.sub)}</p>
+            <div class="ed-hero-actions">
+              <a class="ed-btn-light" href="${s.target}">${esc(s.cta)} &rarr;</a>
+              <a class="ed-btn-outline-light" href="#best-sellers">Taste Favourites</a>
+            </div>
+          </div>
+          <div class="ed-hero-ctrl">
+            <button type="button" class="ed-circle-btn" data-hdir="-1" aria-label="Previous slide">&larr;</button>
+            <span class="ed-slide-count" id="ed-hero-count">01 / 0${heroSlides.length}</span>
+            <button type="button" class="ed-circle-btn" data-hdir="1" aria-label="Next slide">&rarr;</button>
           </div>
         </div>
-        <a class="hero-media" href="product.html?id=${s.p.id}">
-          <img src="${photoSrc(s.p)}" alt="${esc(s.p.name)}" loading="eager" decoding="async" ${i === 0 ? 'fetchpriority="high"' : ""}>
-          <div class="hero-price-float"><span>${esc(s.p.category)}</span><b>₹${s.p.price}</b></div>
-        </a>
       </div>`).join("")}
-      ${heroCandidates.length > 1 ? `
-        <button class="hero-nav hero-prev" type="button" aria-label="Previous slide">&#8249;</button>
-        <button class="hero-nav hero-next" type="button" aria-label="Next slide">&#8250;</button>
-        <div class="hero-dots" role="tablist" aria-label="Slide selector">
-          ${heroCandidates.map((_, i) => `<button type="button" class="hero-dot ${i === 0 ? "active" : ""}" data-slide="${i}" aria-label="Slide ${i + 1}"></button>`).join("")}
-        </div>` : ""}
-    </section>` : "";
+    </section>`;
 
-    app.innerHTML = `${offerBanner()}
-      ${heroHtml}
+    app.innerHTML = `${heroHtml}
 
-      <div class="craft-ribbon glass-panel reveal" aria-label="Cocoa Lane promises">
-        <div class="craft-ribbon-item"><div class="craft-dot">&#10022;</div><div><strong>Small-Batch</strong><span>Hand-tempered fresh</span></div></div>
-        <div class="craft-ribbon-item"><div class="craft-dot">&#10052;</div><div><strong>Melt-Free Box</strong><span>Insulated cold packing</span></div></div>
-        <div class="craft-ribbon-item"><div class="craft-dot">&#9733;</div><div><strong>100% Real Cacao</strong><span>Zero artificial wax</span></div></div>
-        <div class="craft-ribbon-item"><div class="craft-dot">&#10003;</div><div><strong>Live Tracking</strong><span>Real-time delivery</span></div></div>
-      </div>
-
-      ${bestSellers.length ? `<section class="home-section" id="best-sellers">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">Customer Favorites</span>
-            <h2>Best Sellers</h2>
-          </div>
-          <a class="muted" href="#catalog" style="font-size:0.92rem">Browse all &rarr;</a>
-        </div>
-        <div class="grid" id="best-grid">${bestSellers.map((p, i) => productCardHtml(p, i, "best")).join("")}</div>
-      </section>` : ""}
-
-      <section class="story-strip reveal" aria-label="Our craft">
-        <div class="story-copy">
-          <span class="eyebrow">The Cocoa Lane Standard</span>
-          <h2>Crafted to Melt Slowly</h2>
-          <p>Every bar and truffle is poured in small batches, tempered to a silky satin snap, and sealed inside insulated gift-ready packaging — so unwrapping feels unforgettable.</p>
-          <a class="button btn-sm" href="#catalog">Explore All Chocolates &rarr;</a>
-        </div>
-        <div class="story-pillars">
-          <div class="pillar-card">
-            <span class="pillar-num">01</span>
-            <h3>Pure Cacao</h3>
-            <p>Rich roasted beans blended with velvety cocoa butter and real nuts.</p>
-          </div>
-          <div class="pillar-card">
-            <span class="pillar-num">02</span>
-            <h3>Satin Temper</h3>
-            <p>Precision cooling creates that crisp snap and mirror-smooth sheen.</p>
-          </div>
-          <div class="pillar-card">
-            <span class="pillar-num">03</span>
-            <h3>Fresh Delivery</h3>
-            <p>Packed to order with live tracking from our kitchen to your door.</p>
+      <!-- Section 01: Interactive Spotlight Flavor Showcase -->
+      <section class="ed-band" id="best-sellers">
+        <div class="ed-container">
+          <span class="ed-eyebrow">01 / The Favourites</span>
+          <h2 class="ed-title">First taste. <em>Lasting love.</em></h2>
+          <div class="spot-grid" id="spot-stage"></div>
+          <div class="spot-tabs" id="spot-tabs">
+            ${spotlights.map((s, i) => `<button type="button" class="spot-tab ${i === 0 ? "active" : ""}" data-spot="${i}">
+              <span style="opacity:0.55">${s.num}</span><span>${esc(s.p.name)}</span>
+            </button>`).join("")}
           </div>
         </div>
       </section>
 
-      ${newArrivals.length ? `<section class="home-section" id="new-arrivals">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">Just Added</span>
-            <h2>New Arrivals</h2>
-          </div>
-          <a class="muted" href="#catalog" style="font-size:0.92rem">See full box &rarr;</a>
-        </div>
-        <div class="grid" id="new-grid">${newArrivals.map((p, i) => productCardHtml(p, i, "new")).join("")}</div>
-      </section>` : ""}
-
-      <section class="home-section" id="catalog">
-        <div class="section-head" style="margin-bottom:0.85rem">
-          <div>
-            <span class="eyebrow">Full Collection</span>
-            <h2>All Chocolates (${products.length})</h2>
-            <p class="muted">Filter by flavor, sort by price, or search across our entire box.</p>
-          </div>
-        </div>
-
-        <div class="catalog-controls glass-panel">
-          <div class="controls-top">
-            <div class="search-wrap">
-              <input id="search" type="search" placeholder="Search: dark bar, truffle, almond..." aria-label="Search chocolates">
-              <button id="search-clear" class="search-clear hidden" type="button" aria-label="Clear search">&times;</button>
+      <!-- Section 02: Asymmetric Arch-Card Collection -->
+      <section class="ed-band ed-band-alt" id="new-arrivals">
+        <div class="ed-container">
+          <div class="arch-head">
+            <div>
+              <span class="ed-eyebrow">02 / Signature Personalities</span>
+              <h2 class="ed-title">Find your <em>kind of dark.</em></h2>
             </div>
-            <div class="sort-wrap">
-              <label for="sort-select">Sort by</label>
-              <select id="sort-select" class="sort-select" aria-label="Sort chocolates">
-                <option value="featured">Featured</option>
-                <option value="rating">Highest Rated</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="discount">Biggest Discount</option>
-                <option value="name-asc">Name: A to Z</option>
-              </select>
+            <a class="ed-outline-btn" href="#catalog">Shop All ${products.length} &rarr;</a>
+          </div>
+          <div class="arch-grid" id="arch-grid">
+            ${newArrivals.slice(0, 7).map((p, i) => {
+              const off = p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
+              return `<article class="arch-card ${i === 0 ? "is-featured" : ""} reveal" style="--arch-bg:${archTints[i % archTints.length]}">
+                <a href="product.html?id=${p.id}" style="display:block">
+                  <div class="arch-media">
+                    ${img(p)}
+                  </div>
+                </a>
+                <div class="arch-meta">
+                  <span class="arch-cat">${esc(p.category)}${off ? ` &bull; ${off}% OFF` : ""}</span>
+                  <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
+                  <div class="arch-foot">
+                    <div class="arch-price">₹${p.price}${off ? `<s>₹${p.mrp}</s>` : ""}</div>
+                    <button type="button" class="arch-add-btn" data-arch-add="${p.id}" aria-label="Add ${esc(p.name)} to cart" title="Add to cart">+</button>
+                  </div>
+                </div>
+              </article>`;
+            }).join("")}
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 03: Build Your Own 3-Bar Tasting Box -->
+      <section class="ed-band" id="build-box">
+        <div class="ed-container">
+          <div class="arch-head" style="margin-bottom:0.5rem">
+            <div>
+              <span class="ed-eyebrow">03 / Build Your Edition</span>
+              <h2 class="ed-title">Entirely <em>you.</em></h2>
+            </div>
+            <p class="ed-muted" style="max-width:340px;font-size:0.94rem">Follow a craving. Pick any <b>3 chocolates</b> and save <b>10% automatically</b> with code <b>SWEET10</b>.</p>
+          </div>
+          <div class="box-builder-grid">
+            <div class="box-pick-grid" id="box-pick-grid"></div>
+            <aside class="box-frame-card" id="box-frame-card"></aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 04: Interactive 4-Chapter Craft Story -->
+      <section class="ed-band ed-band-alt" id="our-craft">
+        <div class="ed-container">
+          <span class="ed-eyebrow">04 / The Art of Taking Time</span>
+          <h2 class="ed-title">Nothing rushed. <em>Nothing ordinary.</em></h2>
+          <div class="chapter-tabs" id="chapter-tabs">
+            ${chapters.map((c, i) => `<button type="button" class="chapter-tab ${i === 0 ? "active" : ""}" data-ch="${i}">
+              <span>${esc(c.tab)}</span><span>&#8599;</span>
+            </button>`).join("")}
+          </div>
+          <div id="chapter-stage"></div>
+          <div class="metrics-row">
+            <div class="metric-cell"><strong>85%</strong><span>Cacao in our deepest dark</span></div>
+            <div class="metric-cell"><strong>Bean <em>to bar</em></strong><span>Small-batch crafted fresh</span></div>
+            <div class="metric-cell"><strong>100g</strong><span>Generous tasting bars &amp; boxes</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Full Searchable, Filterable & Sortable Collection -->
+      <section class="ed-band" id="catalog">
+        <div class="ed-container">
+          <div class="section-head" style="margin-bottom:0.85rem">
+            <div>
+              <span class="ed-eyebrow">Full Collection</span>
+              <h2 class="ed-title" style="font-size:clamp(2rem,3.6vw,3.1rem)">All Chocolates <em>(${products.length})</em></h2>
+              <p class="ed-muted">Filter by flavor, sort by price or rating, or search across our entire box.</p>
             </div>
           </div>
-          <div class="cat-chips" id="cat-chips" role="group" aria-label="Filter by category"></div>
-        </div>
 
-        <div class="results-meta">
-          <span id="results-count">Showing ${products.length} of ${products.length} chocolates</span>
-          <button id="reset-filters" class="reset-link hidden" type="button">Reset filters</button>
-        </div>
+          <div class="catalog-controls glass-panel">
+            <div class="controls-top">
+              <div class="search-wrap">
+                <input id="search" type="search" placeholder="Search: dark bar, truffle, almond..." aria-label="Search chocolates">
+                <button id="search-clear" class="search-clear hidden" type="button" aria-label="Clear search">&times;</button>
+              </div>
+              <div class="sort-wrap">
+                <label for="sort-select">Sort by</label>
+                <select id="sort-select" class="sort-select" aria-label="Sort chocolates">
+                  <option value="featured">Featured</option>
+                  <option value="rating">Highest Rated</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="discount">Biggest Discount</option>
+                  <option value="name-asc">Name: A to Z</option>
+                </select>
+              </div>
+            </div>
+            <div class="cat-chips" id="cat-chips" role="group" aria-label="Filter by category"></div>
+          </div>
 
-        <div class="grid" id="catalog-grid"></div>
+          <div class="results-meta">
+            <span id="results-count">Showing ${products.length} of ${products.length} chocolates</span>
+            <button id="reset-filters" class="reset-link hidden" type="button">Reset filters</button>
+          </div>
+
+          <div class="grid" id="catalog-grid"></div>
+        </div>
+      </section>
+
+      <!-- Section 05: FAQ Accordion -->
+      <section class="ed-band ed-band-alt" id="faq">
+        <div class="ed-container" style="text-align:center">
+          <span class="ed-eyebrow">05 / Good to Know</span>
+          <h2 class="ed-title">A few little <em>answers.</em></h2>
+          <div class="faq-list" style="text-align:left">
+            <details class="faq-item" open>
+              <summary>How do you keep chocolates from melting during delivery?</summary>
+              <p>Every order is sealed inside insulated, melt-free packaging so your bars, pralines, and truffles arrive glossy, firm, and fresh across India.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How does the 10% SWEET10 discount work?</summary>
+              <p>Build any 3-bar tasting box above or enter code <b>SWEET10</b> inside your cart or checkout to instantly take 10% off your entire order.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Which payment methods are supported?</summary>
+              <p>We support Razorpay (UPI, Visa, Mastercard, RuPay, Netbanking), UPI Apps (GPay, PhonePe, Paytm, BHIM), Debit/Credit Cards, and Cash on Delivery.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How can I track where my order is?</summary>
+              <p>Save your Order #ID after checkout and open <b>Track Order</b> anytime — or sign into your <b>Account</b> to view every order with one tap.</p>
+            </details>
+          </div>
+        </div>
       </section>`;
 
-    /* Hero slider controls + auto-play (pauses on hover & respects reduced motion) */
-    const slider = app.querySelector("#hero-slider");
-    if (slider && heroCandidates.length > 1) {
-      const slides = slider.querySelectorAll(".hero-slide");
-      const dots = slider.querySelectorAll(".hero-dot");
-      let current = 0;
-      let timer = null;
-
-      const showSlide = (idx) => {
-        current = (idx + slides.length) % slides.length;
-        slides.forEach((s, i) => s.classList.toggle("active", i === current));
-        dots.forEach((d, i) => d.classList.toggle("active", i === current));
-      };
-
-      const startAuto = () => {
-        if (reducedMotion.matches || timer) return;
-        timer = setInterval(() => showSlide(current + 1), 5200);
-      };
-      const stopAuto = () => {
-        if (timer) { clearInterval(timer); timer = null; }
-      };
-
-      slider.querySelector(".hero-prev").onclick = () => { stopAuto(); showSlide(current - 1); startAuto(); };
-      slider.querySelector(".hero-next").onclick = () => { stopAuto(); showSlide(current + 1); startAuto(); };
-      dots.forEach((d) => {
-        d.onclick = () => { stopAuto(); showSlide(Number(d.dataset.slide)); startAuto(); };
+    /* ---- Hero Slider Logic ---- */
+    const heroEl = app.querySelector("#ed-hero");
+    const heroSlideEls = heroEl.querySelectorAll(".ed-hero-slide");
+    let heroIdx = 0;
+    let heroTimer = null;
+    const showHero = (next) => {
+      heroIdx = (next + heroSlideEls.length) % heroSlideEls.length;
+      heroSlideEls.forEach((s, i) => {
+        s.classList.toggle("active", i === heroIdx);
+        const cnt = s.querySelector(".ed-slide-count");
+        if (cnt) cnt.textContent = `0${heroIdx + 1} / 0${heroSlideEls.length}`;
       });
-      slider.addEventListener("pointerenter", stopAuto);
-      slider.addEventListener("pointerleave", startAuto);
-      startAuto();
-    }
+    };
+    const startHero = () => {
+      if (reducedMotion.matches || heroTimer) return;
+      heroTimer = setInterval(() => showHero(heroIdx + 1), 6200);
+    };
+    const stopHero = () => { if (heroTimer) { clearInterval(heroTimer); heroTimer = null; } };
+    heroEl.querySelectorAll("[data-hdir]").forEach((b) => {
+      b.onclick = () => { stopHero(); showHero(heroIdx + Number(b.dataset.hdir)); startHero(); };
+    });
+    heroEl.addEventListener("pointerenter", stopHero);
+    heroEl.addEventListener("pointerleave", startHero);
+    startHero();
 
-    const bestGrid = app.querySelector("#best-grid");
-    const newGrid = app.querySelector("#new-grid");
+    /* ---- Section 01: Spotlight Showcase Logic ---- */
+    const spotStage = app.querySelector("#spot-stage");
+    const spotTabs = app.querySelectorAll(".spot-tab");
+    let spotIdx = 0;
+    const renderSpot = (idx) => {
+      spotIdx = (idx + spotlights.length) % spotlights.length;
+      const s = spotlights[spotIdx];
+      spotTabs.forEach((t, i) => t.classList.toggle("active", i === spotIdx));
+      spotStage.innerHTML = `
+        <div class="spot-left">
+          <span class="ed-eyebrow">${esc(s.p.category)} &bull; ${esc(s.sub)}</span>
+          <h3>${esc(s.p.name)}</h3>
+          <p>${esc(s.p.info || "Handcrafted small-batch chocolate with deep roasted aroma.")}</p>
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:center">
+            <button type="button" class="ed-dark-btn" id="spot-add">Add &bull; ₹${s.p.price}</button>
+            <a class="ed-outline-btn" href="product.html?id=${s.p.id}">View Details</a>
+          </div>
+          <div class="spot-nav-row">
+            <button type="button" class="spot-arrow" data-sdir="-1" aria-label="Previous favourite">&larr;</button>
+            <span style="font-size:0.84rem;font-weight:700;color:#6b5348">${s.num} / 0${spotlights.length}</span>
+            <button type="button" class="spot-arrow" data-sdir="1" aria-label="Next favourite">&rarr;</button>
+          </div>
+        </div>
+        <div class="spot-center">
+          <div class="spot-halo" style="--spot-bg:${s.bg}">
+            <span class="spot-big-num">${s.num}</span>
+            <a href="product.html?id=${s.p.id}" class="spot-photo-3d">
+              <img src="${photoSrc(s.p)}" alt="${esc(s.p.name)}" id="spot-img" loading="eager" decoding="async">
+            </a>
+          </div>
+        </div>
+        <div class="spot-notes">
+          <h4>The Tasting Notes</h4>
+          <ul>${s.notes.map((n) => `<li>&mdash; ${esc(n)}</li>`).join("")}</ul>
+          <p class="spot-pairing">${esc(s.pair)}</p>
+        </div>`;
+      spotStage.querySelectorAll("[data-sdir]").forEach((b) => {
+        b.onclick = () => renderSpot(spotIdx + Number(b.dataset.sdir));
+      });
+      spotStage.querySelector("#spot-add").onclick = () => {
+        addToCart(s.p.id, spotStage.querySelector("#spot-img"));
+        showToast(`Added ${s.p.name} to cart`, "cart.html", "View Cart →");
+      };
+    };
+    spotTabs.forEach((t) => { t.onclick = () => renderSpot(Number(t.dataset.spot)); });
+    renderSpot(0);
+
+    /* ---- Section 02: Arch Card Quick Add ---- */
+    app.querySelectorAll("[data-arch-add]").forEach((btn) => {
+      btn.onclick = () => {
+        const pid = Number(btn.dataset.archAdd);
+        const prod = products.find((x) => x.id === pid);
+        const cardImg = btn.closest(".arch-card")?.querySelector("img");
+        addToCart(pid, cardImg);
+        showToast(`Added ${prod?.name || "chocolate"} to cart`, "cart.html", "View Cart →");
+      };
+    });
+
+    /* ---- Section 03: Build Your Own 3-Bar Box ---- */
+    const pickGrid = app.querySelector("#box-pick-grid");
+    const boxFrame = app.querySelector("#box-frame-card");
+    const renderBuilder = () => {
+      pickGrid.innerHTML = boxChoices.map((p) => {
+        const picked = boxSelection.includes(p.id);
+        return `<div class="box-pick-row ${picked ? "picked" : ""}">
+          <img src="${photoSrc(p)}" alt="${esc(p.name)}" loading="eager" decoding="async">
+          <div style="min-width:0">
+            <div class="arch-cat" style="font-size:0.65rem;color:#7d5b49;text-transform:uppercase;letter-spacing:0.1em">${esc(p.category)}</div>
+            <div style="font-weight:700;font-size:0.9rem;color:#231411;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div>
+            <div style="font-size:0.82rem;color:#6b5348">₹${p.price}</div>
+          </div>
+          <button type="button" class="box-pick-btn ${picked ? "picked" : ""}" data-bpick="${p.id}" aria-label="${picked ? "Remove" : "Add"} ${esc(p.name)}">${picked ? "&#10003;" : "+"}</button>
+        </div>`;
+      }).join("");
+
+      const selectedProds = boxSelection.map((id) => products.find((x) => x.id === id)).filter(Boolean);
+      const rawSum = selectedProds.reduce((s, x) => s + x.price, 0);
+      const discounted = selectedProds.length === 3 ? Math.round(rawSum * 0.9) : rawSum;
+
+      boxFrame.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="ed-eyebrow" style="margin:0">Your Tasting Edition</span>
+          <b style="font-size:0.82rem;color:#7d5b49">${selectedProds.length} / 3</b>
+        </div>
+        <div class="box-slots">
+          ${[0, 1, 2].map((idx) => {
+            const p = selectedProds[idx];
+            return p
+              ? `<div class="box-slot filled"><img src="${photoSrc(p)}" alt="${esc(p.name)}"><button type="button" class="box-slot-remove" data-brem="${p.id}" aria-label="Remove">&times;</button></div>`
+              : `<div class="box-slot">0${idx + 1}</div>`;
+          }).join("")}
+        </div>
+        <div class="box-list-lines">
+          ${[0, 1, 2].map((idx) => {
+            const p = selectedProds[idx];
+            return `<div><span>0${idx + 1} ${p ? esc(p.name) : "A little possibility..."}</span><b>${p ? `₹${p.price}` : ""}</b></div>`;
+          }).join("")}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:0.9rem">
+          <div>
+            <b style="color:#231411">Your box</b>
+            <div style="font-size:0.75rem;color:#7d5b49">${selectedProds.length === 3 ? "10% SWEET10 bundle applied!" : `Pick ${3 - selectedProds.length} more to unlock 10% off`}</div>
+          </div>
+          <strong style="font-family:'Cormorant Garamond',Georgia,serif;font-size:1.7rem;color:#231411">₹${discounted}</strong>
+        </div>
+        <button type="button" class="ed-dark-btn" id="box-add-cart" style="width:100%" ${selectedProds.length === 0 ? "disabled" : ""}>
+          ${selectedProds.length === 3 ? "Add Tasting Box to Cart →" : `Add ${selectedProds.length || ""} Selected to Cart`}
+        </button>`;
+
+      pickGrid.querySelectorAll("[data-bpick]").forEach((btn) => {
+        btn.onclick = () => {
+          const id = Number(btn.dataset.bpick);
+          if (boxSelection.includes(id)) {
+            boxSelection = boxSelection.filter((x) => x !== id);
+          } else if (boxSelection.length < 3) {
+            boxSelection.push(id);
+          } else {
+            showToast("Box is full — remove one slot first");
+            return;
+          }
+          renderBuilder();
+        };
+      });
+      boxFrame.querySelectorAll("[data-brem]").forEach((btn) => {
+        btn.onclick = () => {
+          boxSelection = boxSelection.filter((x) => x !== Number(btn.dataset.brem));
+          renderBuilder();
+        };
+      });
+      boxFrame.querySelector("#box-add-cart").onclick = () => {
+        if (!selectedProds.length) return;
+        selectedProds.forEach((p) => { cart[p.id] = Math.min((cart[p.id] || 0) + 1, 20); });
+        if (selectedProds.length === 3) {
+          try { sessionStorage.setItem("couponCode", "SWEET10"); } catch {}
+        }
+        save();
+        pulseCart();
+        showToast(
+          selectedProds.length === 3 ? "3-bar Tasting Box added (SWEET10 applied!)" : `Added ${selectedProds.length} chocolates to cart`,
+          "cart.html",
+          "View Cart →"
+        );
+        boxSelection = [];
+        renderBuilder();
+      };
+    };
+    renderBuilder();
+
+    /* ---- Section 04: 4-Chapter Craft Story ---- */
+    const chStage = app.querySelector("#chapter-stage");
+    const chTabs = app.querySelectorAll(".chapter-tab");
+    let chIdx = 0;
+    const renderChapter = (idx) => {
+      chIdx = (idx + chapters.length) % chapters.length;
+      const c = chapters[chIdx];
+      chTabs.forEach((t, i) => t.classList.toggle("active", i === chIdx));
+      chStage.innerHTML = `<div class="chapter-stage">
+        <div class="chapter-photo"><img src="${photoSrc(c.img)}" alt="${esc(c.title)}" loading="eager" decoding="async"></div>
+        <div class="chapter-body">
+          <span class="chapter-num">${c.num}</span>
+          <h3>${esc(c.title)}</h3>
+          <p>${esc(c.copy)}</p>
+          <div>
+            <button type="button" class="ed-outline-btn" id="ch-next">The next chapter &rarr;</button>
+          </div>
+        </div>
+      </div>`;
+      chStage.querySelector("#ch-next").onclick = () => renderChapter(chIdx + 1);
+    };
+    chTabs.forEach((t) => { t.onclick = () => renderChapter(Number(t.dataset.ch)); });
+    renderChapter(0);
+
     const grid = app.querySelector("#catalog-grid");
-    if (bestGrid) wireProductCards(bestGrid);
-    if (newGrid) wireProductCards(newGrid);
 
     const searchInput = app.querySelector("#search");
     const clearBtn = app.querySelector("#search-clear");
