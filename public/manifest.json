@@ -1,0 +1,26 @@
+{
+  "name": "Cocoa Lane — Artisan Chocolatier",
+  "short_name": "Cocoa Lane",
+  "description": "Small-batch handcrafted chocolate bars, truffles, pralines, and gift boxes.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#180b10",
+  "theme_color": "#2b101b",
+  "categories": ["food", "shopping"],
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

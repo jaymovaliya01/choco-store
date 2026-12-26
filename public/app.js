@@ -349,10 +349,35 @@ function setupChrome() {
       </div>
       <div class="footer-bottom">
         <span>&copy; ${year} Choco Store (Cocoa Lane). All rights reserved. License: MIT / Demo Store Use.</span>
-        <span>Crafted by <strong>Choco Store</strong></span>
+        <span style="display:inline-flex;align-items:center;gap:0.75rem;flex-wrap:wrap;justify-content:center">
+          <button id="pwa-install-btn" class="btn-ghost btn-sm" type="button" style="display:none">Install App</button>
+          <span>Crafted by <strong>Choco Store</strong></span>
+        </span>
       </div>`;
     document.body.appendChild(footer);
   }
+}
+
+/* ---------- PWA Service Worker & Install Prompt ---------- */
+function setupPWA() {
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const btn = document.querySelector("#pwa-install-btn");
+    if (!btn) return;
+    btn.style.display = "inline-flex";
+    btn.onclick = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      btn.style.display = "none";
+    };
+  });
 }
 
 /* ---------- Scroll Reveal (IntersectionObserver) ---------- */
@@ -2407,6 +2432,7 @@ const views = {
 
 /* ---------- Boot ---------- */
 setupChrome();
+setupPWA();
 save();
 saveWishlist();
 if (authToken && page !== "account") {
