@@ -276,8 +276,24 @@ function setupChrome() {
     };
 
     if (page === "index") {
-      const hashKey = (location.hash || "#catalog").replace("#", "");
-      setActiveNav(["best-sellers", "new-arrivals", "catalog"].includes(hashKey) ? hashKey : "catalog");
+      const hashKey = location.hash.replace("#", "");
+      if (["best-sellers", "new-arrivals", "catalog"].includes(hashKey)) {
+        setActiveNav(hashKey);
+      } else {
+        setActiveNav("");
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      }
+
+      /* Clicking the Cocoa Lane logo always returns to the very top hero */
+      const logoLink = header.querySelector(".brand-link");
+      if (logoLink) {
+        logoLink.addEventListener("click", (e) => {
+          e.preventDefault();
+          history.replaceState(null, "", "index.html");
+          setActiveNav("");
+          window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
+        });
+      }
 
       let clickLockUntil = 0;
       header.querySelectorAll('.nav-center a[href^="index.html#"]').forEach((link) => {
@@ -296,14 +312,17 @@ function setupChrome() {
 
       const onSpy = () => {
         if (Date.now() < clickLockUntil) return;
+        if (window.scrollY < 260) {
+          setActiveNav("");
+          return;
+        }
         const ids = ["best-sellers", "new-arrivals", "catalog"];
-        let active = ids[0];
+        let active = "";
         const marker = window.scrollY + 180;
         for (const id of ids) {
           const el = document.getElementById(id);
           if (el && el.offsetTop <= marker) active = id;
         }
-        if (window.scrollY < 160 && location.hash === "#catalog") active = "catalog";
         setActiveNav(active);
       };
       window.addEventListener("scroll", onSpy, { passive: true });
@@ -1254,6 +1273,9 @@ const views = {
     if (["best-sellers", "new-arrivals", "catalog"].includes(initialHash)) {
       const target = document.getElementById(initialHash);
       if (target) setTimeout(() => target.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" }), 80);
+    } else {
+      /* Always open plain home URL right at the top dark 3D Hero */
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
   },
 
