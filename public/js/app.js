@@ -358,6 +358,78 @@ function setupChrome() {
   }
 }
 
+/* ---------- Luxury Toast Notifications ---------- */
+let toastWrap = null;
+function showToast(text, linkHref = "", linkLabel = "") {
+  if (!toastWrap) {
+    toastWrap = document.createElement("div");
+    toastWrap.className = "toast-wrap";
+    toastWrap.setAttribute("role", "status");
+    toastWrap.setAttribute("aria-live", "polite");
+    document.body.appendChild(toastWrap);
+  }
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `<span>${esc(text)}</span>${linkHref ? `<a href="${esc(linkHref)}">${esc(linkLabel)}</a>` : ""}`;
+  toastWrap.appendChild(el);
+  while (toastWrap.children.length > 2) toastWrap.firstChild.remove();
+  setTimeout(() => {
+    el.classList.add("out");
+    setTimeout(() => el.remove(), 290);
+  }, 2400);
+}
+
+/* ---------- Cinematic Scroll Progress Bar & Back-to-Top Button ---------- */
+function setupCinematicScroll() {
+  if (!document.querySelector(".scroll-progress")) {
+    const barWrap = document.createElement("div");
+    barWrap.className = "scroll-progress";
+    barWrap.setAttribute("aria-hidden", "true");
+    barWrap.innerHTML = `<div class="scroll-progress-bar" id="scroll-progress-bar"></div>`;
+    document.body.prepend(barWrap);
+  }
+
+  let topBtn = document.querySelector("#to-top-btn");
+  if (!topBtn) {
+    topBtn = document.createElement("button");
+    topBtn.id = "to-top-btn";
+    topBtn.className = "to-top-btn";
+    topBtn.type = "button";
+    topBtn.setAttribute("aria-label", "Back to top");
+    topBtn.title = "Back to top";
+    topBtn.innerHTML = "&#8593;";
+    topBtn.onclick = () => window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
+    document.body.appendChild(topBtn);
+  }
+
+  const bar = document.querySelector("#scroll-progress-bar");
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+    if (bar) bar.style.width = `${pct.toFixed(2)}%`;
+    topBtn.classList.toggle("show", window.scrollY > 420);
+
+    /* Subtle hero depth parallax on desktop while hero is visible */
+    if (!reducedMotion.matches && !isTouch && window.scrollY < 760) {
+      const heroImg = document.querySelector(".hero-slide.active .hero-media img");
+      if (heroImg) {
+        const shift = window.scrollY * 0.08;
+        heroImg.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(1.04)`;
+      }
+    }
+  };
+
+  window.addEventListener("scroll", () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  }, { passive: true });
+  update();
+}
+
 /* ---------- PWA Service Worker & Install Prompt ---------- */
 function setupPWA() {
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
@@ -470,7 +542,9 @@ function wireProductCards(container, onAfterAdd = null, onWishChange = null) {
     btn.onclick = () => {
       const card = btn.closest(".card");
       const cardImg = card.querySelector("img");
+      const title = card.querySelector("h3")?.textContent || "Chocolate";
       addToCart(Number(btn.dataset.add), cardImg);
+      showToast(`Added ${title} to cart`, "cart.html", "View Cart →");
       const prev = btn.textContent;
       btn.textContent = "Added";
       setTimeout(() => {
@@ -492,6 +566,7 @@ function wireProductCards(container, onAfterAdd = null, onWishChange = null) {
         b.setAttribute("aria-label", saved ? "Remove from wishlist" : "Add to wishlist");
         b.title = saved ? "Remove from wishlist" : "Save to wishlist";
       });
+      showToast(saved ? "Saved to your wishlist" : "Removed from wishlist", saved ? "wishlist.html" : "", saved ? "Wishlist →" : "");
       if (onWishChange) onWishChange(pid, saved);
     };
   });
@@ -578,6 +653,13 @@ const views = {
     app.innerHTML = `${offerBanner()}
       ${heroHtml}
 
+      <div class="craft-ribbon glass-panel reveal" aria-label="Cocoa Lane promises">
+        <div class="craft-ribbon-item"><div class="craft-dot">&#10022;</div><div><strong>Small-Batch</strong><span>Hand-tempered fresh</span></div></div>
+        <div class="craft-ribbon-item"><div class="craft-dot">&#10052;</div><div><strong>Melt-Free Box</strong><span>Insulated cold packing</span></div></div>
+        <div class="craft-ribbon-item"><div class="craft-dot">&#9733;</div><div><strong>100% Real Cacao</strong><span>Zero artificial wax</span></div></div>
+        <div class="craft-ribbon-item"><div class="craft-dot">&#10003;</div><div><strong>Live Tracking</strong><span>Real-time delivery</span></div></div>
+      </div>
+
       ${bestSellers.length ? `<section class="home-section" id="best-sellers">
         <div class="section-head">
           <div>
@@ -588,6 +670,32 @@ const views = {
         </div>
         <div class="grid" id="best-grid">${bestSellers.map((p, i) => productCardHtml(p, i, "best")).join("")}</div>
       </section>` : ""}
+
+      <section class="story-strip reveal" aria-label="Our craft">
+        <div class="story-copy">
+          <span class="eyebrow">The Cocoa Lane Standard</span>
+          <h2>Crafted to Melt Slowly</h2>
+          <p>Every bar and truffle is poured in small batches, tempered to a silky satin snap, and sealed inside insulated gift-ready packaging — so unwrapping feels unforgettable.</p>
+          <a class="button btn-sm" href="#catalog">Explore All Chocolates &rarr;</a>
+        </div>
+        <div class="story-pillars">
+          <div class="pillar-card">
+            <span class="pillar-num">01</span>
+            <h3>Pure Cacao</h3>
+            <p>Rich roasted beans blended with velvety cocoa butter and real nuts.</p>
+          </div>
+          <div class="pillar-card">
+            <span class="pillar-num">02</span>
+            <h3>Satin Temper</h3>
+            <p>Precision cooling creates that crisp snap and mirror-smooth sheen.</p>
+          </div>
+          <div class="pillar-card">
+            <span class="pillar-num">03</span>
+            <h3>Fresh Delivery</h3>
+            <p>Packed to order with live tracking from our kitchen to your door.</p>
+          </div>
+        </div>
+      </section>
 
       ${newArrivals.length ? `<section class="home-section" id="new-arrivals">
         <div class="section-head">
@@ -2432,6 +2540,7 @@ const views = {
 
 /* ---------- Boot ---------- */
 setupChrome();
+setupCinematicScroll();
 setupPWA();
 save();
 saveWishlist();
