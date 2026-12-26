@@ -1,4 +1,4 @@
-const CACHE_NAME = "cocoa-lane-v1";
+const CACHE_NAME = "cocoa-lane-v2";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -9,9 +9,10 @@ const SHELL_ASSETS = [
   "/offers.html",
   "/wishlist.html",
   "/account.html",
-  "/style.css",
-  "/app.js",
-  "/logo.svg",
+  "/admin.html",
+  "/css/style.css",
+  "/js/app.js",
+  "/assets/logo.svg",
   "/manifest.json",
 ];
 

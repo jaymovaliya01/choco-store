@@ -5,29 +5,23 @@ Read this file first before inspecting source files. Update it at the end of eve
 ## Stack & Run
 - **Runtime:** Node.js (CommonJS, uses built-in `node:sqlite`)
 - **Server:** Express `^5.3.0` (`server.js`), port `3000` (`http://localhost:3000`)
-- **Database:** `photos.db` (override via `DB_PATH` env var for persistent cloud disks). Legacy unused files: `chocos.db`, `shop.db`, `store.db`, `public/choco.js`, `public/script.js`
+- **Database:** `photos.db` (override via `DB_PATH` env var for persistent cloud disks).
 - **Start command:** `npm start` (`node server.js`, requires Node `>=22.5.0`)
 - **No build step.** Static files served from `public/`.
 
 ## File Map
 | Path | Purpose |
 |---|---|
-| `package.json` | Dependencies (`express ^5.3.0`), `type: "commonjs"` |
-| `db.js` | Opens `photos.db`, creates `products` & `orders` tables, seeds up to 27 products only if `public/photos/<id>.jpg` exists |
+| `package.json` | Dependencies (`express ^5.3.0`), `type: "commonjs"`, `engines: node >=22.5.0`, `npm start` |
+| `db.js` | Opens `photos.db` (or `DB_PATH`), creates tables (`products`, `orders`, `reviews`, `users`, `sessions`, `admin_sessions`), seeds products & starter reviews |
 | `server.js` | Express API + static file server for `public/` |
-| `public/index.html` | Home/catalog page (`data-page="index"`) |
-| `public/product.html` | Product detail page (`data-page="product"`) |
-| `public/cart.html` | Cart page (`data-page="cart"`) |
-| `public/checkout.html` | Checkout page (`data-page="checkout"`) |
-| `public/track.html` | Order tracking page (`data-page="track"`) |
-| `public/offers.html` | Offers page (`data-page="offers"`) |
-| `public/wishlist.html` | Wishlist page (`data-page="wishlist"`) |
-| `public/account.html` | Sign up, login & profile dashboard (`data-page="account"`) |
-| `public/admin.html` | Password-protected Admin dashboard (`data-page="admin"`) |
-| `public/logo.svg` | Custom Cocoa Lane vector emblem |
-| `public/style.css` | Full glassmorphism theme, animated gradient, animations, mobile styles, reduced-motion |
-| `public/app.js` | SPA-like view renderer keyed by `body[data-page]`, cart (`localStorage["cart2"]`), visual FX (scroll reveal, 3D tilt, flying add-to-cart, bg shapes) |
-| `public/photos/*.jpg` | Real product photos (`1.jpg`–`23.jpg`, `25.jpg`–`27.jpg`; `24.jpg` missing so product 24 is skipped) |
+| `public/*.html` | 9 clean pages (`index`, `product`, `cart`, `checkout`, `track`, `offers`, `wishlist`, `account`, `admin`) |
+| `public/css/style.css` | Full glassmorphism theme, animations, mobile responsive layout, reduced-motion |
+| `public/js/app.js` | SPA-like view renderer keyed by `body[data-page]`, cart, wishlist, auth, admin, Razorpay, PWA registration |
+| `public/assets/logo.svg` | Custom Cocoa Lane vector emblem |
+| `public/photos/*.jpg` | Real product photos (`1.jpg`–`23.jpg`, `25.jpg`–`27.jpg`) |
+| `public/manifest.json` | PWA installable app manifest |
+| `public/sw.js` | PWA service worker (`cocoa-lane-v2`) |
 
 ## Database Schema (`photos.db`)
 - `products(id INTEGER PRIMARY KEY, name TEXT, category TEXT, price INTEGER, mrp INTEGER, info TEXT, image TEXT DEFAULT '')`

@@ -215,7 +215,7 @@ function setupChrome() {
     const existingCount = document.querySelector("#count")?.textContent || "0";
     header.innerHTML = `
       <a class="brand-link" href="index.html" aria-label="Cocoa Lane home">
-        <img class="brand-logo-img" src="logo.svg" alt="Cocoa Lane emblem">
+        <img class="brand-logo-img" src="assets/logo.svg" alt="Cocoa Lane emblem">
         <span class="brand-text">
           <span class="brand-name">Cocoa Lane</span>
           <span class="brand-sub">Artisan Chocolatier</span>
@@ -315,7 +315,7 @@ function setupChrome() {
     footer.className = "site-footer glass-panel";
     footer.innerHTML = `<div class="footer-top">
         <div class="footer-brand" style="display:flex;align-items:center;gap:0.75rem">
-          <img class="brand-logo-img" src="logo.svg" alt="" style="width:40px;height:40px">
+          <img class="brand-logo-img" src="assets/logo.svg" alt="" style="width:40px;height:40px">
           <div style="display:grid">
             <b>Cocoa Lane</b>
             <span>Small-batch handcrafted chocolates &bull; Use code <strong style="color:var(--gold)">SWEET10</strong> for 10% off</span>
