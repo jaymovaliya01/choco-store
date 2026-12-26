@@ -977,20 +977,65 @@ const views = {
       };
     });
 
-    /* ---- Section 03: Build Your Own 3-Bar Box ---- */
+    /* ---- Section 03: Build Your Own 3-Bar Box (with Flying In & Out Animation) ---- */
     const pickGrid = app.querySelector("#box-pick-grid");
     const boxFrame = app.querySelector("#box-frame-card");
-    const renderBuilder = () => {
+
+    const flyBoxPhoto = (fromEl, toEl, srcUrl, onFinish) => {
+      if (!fromEl || !toEl || reducedMotion.matches) {
+        onFinish();
+        return;
+      }
+      const r1 = fromEl.getBoundingClientRect();
+      const r2 = toEl.getBoundingClientRect();
+      const ghost = document.createElement("img");
+      ghost.src = srcUrl;
+      ghost.alt = "";
+      ghost.className = "flying-box-img";
+      ghost.style.left = `${r1.left}px`;
+      ghost.style.top = `${r1.top}px`;
+      ghost.style.width = `${r1.width}px`;
+      ghost.style.height = `${r1.height}px`;
+      document.body.appendChild(ghost);
+
+      const dx = (r2.left + r2.width / 2) - (r1.left + r1.width / 2);
+      const dy = (r2.top + r2.height / 2) - (r1.top + r1.height / 2);
+      const sx = Math.max(0.35, r2.width / Math.max(1, r1.width));
+      const sy = Math.max(0.35, r2.height / Math.max(1, r1.height));
+
+      const anim = ghost.animate(
+        [
+          { transform: "translate3d(0,0,0) scale(1,1) rotate(0deg)", opacity: 1 },
+          { transform: `translate3d(${dx * 0.5}px, ${dy * 0.5 - 56}px, 0) scale(${(1 + sx) * 0.52}, ${(1 + sy) * 0.52}) rotate(-6deg)`, opacity: 0.96 },
+          { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy}) rotate(0deg)`, opacity: 0.92 },
+        ],
+        { duration: 480, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+      );
+      anim.onfinish = () => {
+        ghost.remove();
+        onFinish();
+      };
+    };
+
+    const flashRow = (id) => {
+      const row = pickGrid.querySelector(`[data-brow="${id}"]`);
+      if (!row) return;
+      row.classList.remove("return-pulse");
+      void row.offsetWidth;
+      row.classList.add("return-pulse");
+    };
+
+    const renderBuilder = (pulseSlotIdx = -1, returnId = null) => {
       pickGrid.innerHTML = boxChoices.map((p) => {
         const picked = boxSelection.includes(p.id);
-        return `<div class="box-pick-row ${picked ? "picked" : ""}">
+        return `<div class="box-pick-row ${picked ? "picked" : ""}" data-brow="${p.id}">
           <img src="${photoSrc(p)}" alt="${esc(p.name)}" loading="eager" decoding="async">
           <div style="min-width:0">
             <div class="arch-cat" style="font-size:0.65rem;color:#7d5b49;text-transform:uppercase;letter-spacing:0.1em">${esc(p.category)}</div>
             <div style="font-weight:700;font-size:0.9rem;color:#231411;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.name)}</div>
-            <div style="font-size:0.82rem;color:#6b5348">₹${p.price}</div>
+            <div style="font-size:0.82rem;color:#6b5348">${picked ? "Moved to box" : `₹${p.price}`}</div>
           </div>
-          <button type="button" class="box-pick-btn ${picked ? "picked" : ""}" data-bpick="${p.id}" aria-label="${picked ? "Remove" : "Add"} ${esc(p.name)}">${picked ? "&#10003;" : "+"}</button>
+          <button type="button" class="box-pick-btn ${picked ? "picked" : ""}" data-bpick="${p.id}" aria-label="${picked ? "Return" : "Add"} ${esc(p.name)}">${picked ? "&#8617;" : "+"}</button>
         </div>`;
       }).join("");
 
@@ -1006,9 +1051,10 @@ const views = {
         <div class="box-slots">
           ${[0, 1, 2].map((idx) => {
             const p = selectedProds[idx];
+            const popCls = idx === pulseSlotIdx ? "slot-pop" : "";
             return p
-              ? `<div class="box-slot filled"><img src="${photoSrc(p)}" alt="${esc(p.name)}"><button type="button" class="box-slot-remove" data-brem="${p.id}" aria-label="Remove">&times;</button></div>`
-              : `<div class="box-slot">0${idx + 1}</div>`;
+              ? `<div class="box-slot filled ${popCls}" data-slot="${idx}" data-slot-pid="${p.id}"><img src="${photoSrc(p)}" alt="${esc(p.name)}"><button type="button" class="box-slot-remove" data-brem="${p.id}" title="Return to list" aria-label="Return ${esc(p.name)} to list">&times;</button></div>`
+              : `<div class="box-slot" data-slot="${idx}">0${idx + 1}</div>`;
           }).join("")}
         </div>
         <div class="box-list-lines">
@@ -1028,26 +1074,47 @@ const views = {
           ${selectedProds.length === 3 ? "Add Tasting Box to Cart →" : `Add ${selectedProds.length || ""} Selected to Cart`}
         </button>`;
 
+      const removeWithAnimation = (id) => {
+        const slotEl = boxFrame.querySelector(`[data-slot-pid="${id}"]`);
+        const slotImg = slotEl?.querySelector("img");
+        const rowTarget = pickGrid.querySelector(`[data-brow="${id}"] img`);
+        const prod = products.find((x) => x.id === id);
+        if (slotEl) slotEl.style.opacity = "0.25";
+        flyBoxPhoto(slotImg || slotEl, rowTarget, photoSrc(prod), () => {
+          boxSelection = boxSelection.filter((x) => x !== id);
+          renderBuilder(-1, id);
+        });
+      };
+
       pickGrid.querySelectorAll("[data-bpick]").forEach((btn) => {
         btn.onclick = () => {
           const id = Number(btn.dataset.bpick);
           if (boxSelection.includes(id)) {
-            boxSelection = boxSelection.filter((x) => x !== id);
-          } else if (boxSelection.length < 3) {
-            boxSelection.push(id);
-          } else {
+            removeWithAnimation(id);
+            return;
+          }
+          if (boxSelection.length >= 3) {
             showToast("Box is full — remove one slot first");
             return;
           }
-          renderBuilder();
+          const targetSlotIdx = boxSelection.length;
+          const rowImg = btn.closest(".box-pick-row")?.querySelector("img");
+          const slotEl = boxFrame.querySelector(`[data-slot="${targetSlotIdx}"]`);
+          const prod = products.find((x) => x.id === id);
+          if (rowImg) rowImg.style.opacity = "0.25";
+          flyBoxPhoto(rowImg, slotEl, photoSrc(prod), () => {
+            boxSelection.push(id);
+            renderBuilder(targetSlotIdx, null);
+          });
         };
       });
+
       boxFrame.querySelectorAll("[data-brem]").forEach((btn) => {
-        btn.onclick = () => {
-          boxSelection = boxSelection.filter((x) => x !== Number(btn.dataset.brem));
-          renderBuilder();
-        };
+        btn.onclick = () => removeWithAnimation(Number(btn.dataset.brem));
       });
+
+      if (returnId != null) flashRow(returnId);
+
       boxFrame.querySelector("#box-add-cart").onclick = () => {
         if (!selectedProds.length) return;
         selectedProds.forEach((p) => { cart[p.id] = Math.min((cart[p.id] || 0) + 1, 20); });

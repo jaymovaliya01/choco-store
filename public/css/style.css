@@ -4965,8 +4965,509 @@ body[data-page="index"] .site-footer {
   .metric-cell:last-child { border-bottom: 0; }
 }
 
+/* ==========================================================================
+   Global Warm Cream Editorial Theme (Matches Home Page Across ALL 9 Pages)
+   & Flying Tasting-Box Animations
+   ========================================================================== */
+
+/* Flying chocolate between picker list and 3-bar box */
+.flying-box-img {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid #f7c351;
+  box-shadow: 0 20px 44px rgba(35, 20, 17, 0.42);
+  will-change: transform, opacity;
+}
+
+.box-pick-row.picked img {
+  opacity: 0.28;
+  filter: grayscale(0.5);
+  border: 1px dashed rgba(122, 62, 44, 0.55);
+}
+
+.box-slot.slot-pop {
+  animation: slotPop 0.42s var(--ease) both;
+}
+
+@keyframes slotPop {
+  0% { transform: scale(0.84); }
+  65% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.box-pick-row.return-pulse {
+  animation: returnPulse 0.9s var(--ease);
+}
+
+@keyframes returnPulse {
+  0% { background: #ffe4ad; border-color: #d9822b; box-shadow: 0 0 0 4px rgba(217, 130, 43, 0.35); }
+  100% { background: rgba(255, 255, 255, 0.56); border-color: rgba(35, 20, 17, 0.12); box-shadow: none; }
+}
+
+/* Unified warm cream canvas for ALL pages */
+html {
+  color-scheme: light;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  background: #f6f1e7;
+  color: #231411;
+}
+
+body::before,
+body::after {
+  display: none;
+}
+
+/* Keep the boutique header dark espresso on EVERY page for crisp logo contrast */
+header {
+  background: rgba(22, 12, 9, 0.92);
+  border-color: rgba(247, 195, 81, 0.24);
+  color: #fff6ec;
+}
+
+header.scrolled {
+  background: rgba(20, 11, 8, 0.96);
+  border-color: rgba(247, 195, 81, 0.36);
+}
+
+/* Editorial typography everywhere */
+h1, h2, h3 {
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  color: #231411;
+}
+
+h1 {
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.eyebrow,
+.cat-tag {
+  color: #7d5b49;
+}
+
+.muted {
+  color: #6b5348;
+}
+
+/* Cream ivory cards replacing dark translucent panels on inner pages */
+.glass-panel,
+.ad,
+.row,
+form,
+.card,
+.cart-card,
+.summary-card,
+.checkout-card,
+.track-form-card,
+.track-result,
+.product-stage,
+.product-info,
+.rating-overview,
+.review-form-card,
+.review-card,
+.auth-wrap,
+.profile-card,
+.orders-panel,
+.kpi-card,
+.admin-panel,
+.order-confirm,
+.empty-state {
+  background: #fbf8f2;
+  color: #231411;
+  border: 1px solid rgba(35, 20, 17, 0.13);
+  box-shadow: 0 14px 36px rgba(35, 20, 17, 0.08);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.card:hover,
+.cart-card:hover {
+  background: #ffffff;
+  border-color: rgba(35, 20, 17, 0.28);
+  box-shadow: 0 22px 46px rgba(35, 20, 17, 0.14);
+}
+
+/* Soft tinted inset tiles */
+.product-price-box,
+.perk-tile,
+.detail-tile,
+.pay-option,
+.pay-panel,
+.mini-item,
+.order-row-card,
+.admin-order-row,
+.admin-prod-row,
+.profile-links a,
+.recent-chip,
+.step,
+.thumbs button,
+.qty-stepper,
+.auth-tabs,
+.admin-tabs {
+  background: #f0e8da;
+  border-color: rgba(35, 20, 17, 0.14);
+  color: #231411;
+}
+
+.pay-option:hover,
+.profile-links a:hover,
+.recent-chip:hover {
+  background: #e9decb;
+  border-color: #7a3e2c;
+}
+
+.pay-option.active {
+  background: #f6e7ce;
+  border-color: #231411;
+  box-shadow: 0 0 0 1px #231411;
+}
+
+.pay-option strong,
+.perk-tile strong,
+.detail-tile b,
+.step-title,
+.field label,
+.section-title,
+.line-total,
+.price-now,
+.summary-total strong,
+.kpi-card strong,
+.rating-score,
+.spec-strip div b,
+.breadcrumb a,
+.rating-jump,
+.review-card strong,
+.admin-order-row b,
+.admin-prod-row div,
+.order-id-pill,
+.coupon-hint,
+.review-card p {
+  color: #231411;
+}
+
+.pay-option span,
+.perk-tile span,
+.detail-tile span,
+.mini-item-sub,
+.spec-strip div span,
+.kpi-card span,
+.bar-row,
+.breadcrumb,
+.review-card .muted,
+.track-tips {
+  color: #6b5348;
+}
+
+/* Keep the realistic card preview rich dark espresso & gold! */
+.card-preview {
+  background: linear-gradient(135deg, #2b1512, #5a2a1e 60%, #1d0e0a);
+  border-color: rgba(247, 195, 81, 0.42);
+  color: #fff6ec;
+}
+.card-preview * {
+  color: #fff6ec;
+}
+
+/* Crisp dark inputs on cream */
+input,
+textarea,
+select {
+  background: #ffffff;
+  color: #231411;
+  border: 1px solid rgba(35, 20, 17, 0.22);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #8c7063;
+}
+
+select option {
+  background: #ffffff;
+  color: #231411;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  background: #ffffff;
+  border-color: #7a3e2c;
+  box-shadow: 0 0 0 3px rgba(122, 62, 44, 0.16);
+}
+
+/* Luxury button pairing */
+button,
+.button {
+  color: #fff6ec;
+  background: #231411;
+  box-shadow: 0 10px 24px rgba(35, 20, 17, 0.2);
+}
+
+button:hover,
+.button:hover {
+  background: #5a2b1c;
+  box-shadow: 0 14px 28px rgba(35, 20, 17, 0.28);
+}
+
+.btn-ghost {
+  color: #231411;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(35, 20, 17, 0.25);
+  box-shadow: none;
+}
+
+.btn-ghost:hover {
+  color: #fff6ec;
+  background: #231411;
+  border-color: #231411;
+  box-shadow: none;
+}
+
+/* Keep header & footer buttons bright on dark chrome */
+header .icon-btn,
+header .wish-icon-link,
+header .user-icon-link {
+  color: #fff4ea;
+  background: rgba(255, 238, 224, 0.08);
+  border-color: rgba(255, 232, 212, 0.22);
+}
+
+header .cart-icon-link {
+  color: #ffe8b8;
+  background: rgba(247, 195, 81, 0.16);
+  border-color: rgba(247, 195, 81, 0.45);
+}
+
+header .user-icon-link.signed-in {
+  color: #230f08;
+  background: linear-gradient(135deg, var(--gold), var(--caramel));
+}
+
+.thumbs button:hover,
+.thumbs button.active {
+  background: #f6e7ce;
+  border-color: #231411;
+  color: #231411;
+  box-shadow: none;
+}
+
+.qty-stepper button {
+  color: #231411;
+  background: #fff;
+}
+
+.qty-stepper button:hover {
+  background: #231411;
+  color: #fff6ec;
+}
+
+.upi-chip {
+  color: #231411;
+  background: #fff;
+  border-color: rgba(35, 20, 17, 0.2);
+}
+
+.upi-chip.active,
+.auth-tab.active {
+  color: #f7d082;
+  background: #231411;
+}
+
+.auth-tab {
+  color: #6b5348;
+}
+
+.auth-tab:hover {
+  color: #231411;
+}
+
+.pw-toggle {
+  color: #7a3e2c;
+  background: #f3e6d3;
+  border-color: rgba(122, 62, 44, 0.35);
+}
+
+.star-pick {
+  background: #f0e8da;
+  color: #c8b6a6;
+  border-color: rgba(35, 20, 17, 0.16);
+}
+
+.star-pick.on {
+  color: #c98612;
+  background: #fdf0d2;
+  border-color: #c98612;
+}
+
+.stars {
+  color: #c98612;
+}
+
+.item-chip {
+  color: #231411;
+  background: #efe6d5;
+  border-color: rgba(35, 20, 17, 0.16);
+}
+
+.test-note {
+  color: #5c3a14;
+  background: #fdf0d5;
+  border-color: #d69c3c;
+}
+
+.save-tag,
+.stock-pill,
+.status-pill,
+.summary-line.is-saving b,
+.coupon-msg.is-ok,
+[role="status"].is-ok {
+  color: #16653d;
+}
+
+.save-tag,
+.stock-pill,
+.status-pill {
+  background: #dff5e8;
+  border-color: #74c698;
+}
+
+.status-pill::before,
+.stock-pill::before {
+  background: #16653d;
+  box-shadow: none;
+}
+
+.remove-link,
+.coupon-msg.is-err,
+[role="status"].is-err,
+.btn-danger {
+  color: #a62b2b;
+}
+
+.btn-danger {
+  background: #fde8e8;
+  border-color: #e5a3a3;
+}
+
+.btn-danger:hover {
+  background: #f9d0d0;
+  color: #821b1b;
+}
+
+.offer-banner {
+  background: linear-gradient(90deg, #231411, #4a2318, #231411);
+  border-color: rgba(247, 195, 81, 0.35);
+}
+
+.ad {
+  background: linear-gradient(135deg, #f3e4c6, #ebd4da);
+  border-color: rgba(122, 62, 44, 0.3);
+}
+
+.code-chip {
+  background: #231411;
+  color: #f7d082;
+  border-color: #f7d082;
+}
+
+.status-banner {
+  background: #f4e8d2;
+  border-color: rgba(122, 62, 44, 0.3);
+  color: #231411;
+}
+
+.step.done {
+  background: #e1f4e9;
+  border-color: #74c698;
+}
+
+.step.current {
+  background: #fbf0d9;
+  border-color: #c98612;
+  box-shadow: 0 8px 20px rgba(201, 134, 18, 0.14);
+}
+
+.status-icon-ring {
+  color: #7a3e2c;
+  background: #f4e7d0;
+  border-color: rgba(122, 62, 44, 0.35);
+  box-shadow: none;
+}
+
+.order-id-pill {
+  background: #f4e8d2;
+  border-color: #7a3e2c;
+}
+
+.wish-btn {
+  background: rgba(255, 255, 255, 0.88);
+  color: #231411;
+  border-color: rgba(35, 20, 17, 0.18);
+}
+
+.wish-btn.saved {
+  color: #c92a54;
+  background: #fde6ed;
+  border-color: #e686a2;
+}
+
+.wish-btn-full.saved {
+  color: #c92a54;
+  background: #fde6ed;
+  border-color: #e686a2;
+}
+
+.track-error {
+  background: #fde8e8;
+  border-color: #e5a3a3;
+  color: #a62b2b;
+}
+
+.to-top-btn {
+  background: #231411;
+  color: #f7d082;
+  border-color: rgba(247, 195, 81, 0.45);
+}
+
+/* Dark espresso footer consistently across ALL pages */
+.site-footer {
+  background: #1b100c;
+  color: #dbc1b2;
+  border: 1px solid rgba(247, 195, 81, 0.22);
+  box-shadow: 0 18px 46px rgba(8, 2, 5, 0.22);
+}
+
+.site-footer .footer-brand b {
+  color: #f7d082;
+}
+
+.site-footer .footer-links a {
+  color: #ffe8c8;
+}
+
+.site-footer .btn-ghost {
+  color: #fff6ec;
+  background: rgba(255, 238, 224, 0.1);
+  border-color: rgba(255, 232, 212, 0.28);
+}
+
+.site-footer .btn-ghost:hover {
+  background: rgba(247, 195, 81, 0.2);
+  border-color: #f7c351;
+}
+
 /* ---------- Reduced Motion Accessibility ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .box-slot.slot-pop,
+  .box-pick-row.return-pulse {
+    animation: none !important;
+  }
   .ed-float-card,
   .ed-hero-bg {
     animation: none !important;
